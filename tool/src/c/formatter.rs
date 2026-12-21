@@ -149,7 +149,7 @@ impl<'tcx> CFormatter<'tcx> {
         self.diplomat_namespace_for_custom_type(name, attrs.namespace.as_deref())
     }
 
-    fn get_relative_import_path(&self, import_name : Option<&String>) -> Option<String> {
+    pub(crate) fn get_relative_import_path(&self, import_name : Option<&String>) -> Option<String> {
         import_name.map(|n| {
             self.import_paths.get(n).unwrap_or(n).clone()
         })

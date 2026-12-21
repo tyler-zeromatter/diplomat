@@ -5,6 +5,7 @@ use diplomat_core::hir::{
     Attrs, Docs, DocsTypeReferenceSyntax, DocsUrlGenerator, Method, StructPathLike, SymbolId,
     TraitIdGetter, TypeContext,
 };
+use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::{borrow::Cow, sync::LazyLock};
 
@@ -27,9 +28,10 @@ impl<'tcx> PyFormatter<'tcx> {
         tcx: &'tcx TypeContext,
         config_for_cpp: &crate::Config,
         docs_url_gen: &'tcx DocsUrlGenerator,
+        import_paths : BTreeMap<String, String>,
     ) -> Self {
         Self {
-            cxx: Cpp2Formatter::new(tcx, config_for_cpp, docs_url_gen),
+            cxx: Cpp2Formatter::new(tcx, config_for_cpp, docs_url_gen, import_paths),
             docs_url_gen,
         }
     }

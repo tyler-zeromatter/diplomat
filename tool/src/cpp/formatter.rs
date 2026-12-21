@@ -4,7 +4,7 @@ use crate::c::{CFormatter, CAPI_NAMESPACE};
 use diplomat_core::hir::{
     self, DocsUrlGenerator, SpecialMethod, StringEncoding, SymbolId, TraitId, TypeContext, TypeId,
 };
-use std::{borrow::Cow, fmt::Write};
+use std::{borrow::Cow, collections::BTreeMap, fmt::Write};
 
 /// This type mediates all formatting
 ///
@@ -26,10 +26,10 @@ impl<'tcx> Cpp2Formatter<'tcx> {
         tcx: &'tcx TypeContext,
         config: &crate::Config,
         docs_url_gen: &'tcx DocsUrlGenerator,
+        import_paths : BTreeMap<String, String>,
     ) -> Self {
         Self {
-            // FIXME:
-            c: CFormatter::new(tcx, true, config, docs_url_gen, Default::default()),
+            c: CFormatter::new(tcx, true, config, docs_url_gen, import_paths),
             lib_name: config.shared_config.lib_name.clone(),
             lib_name_ns_prefix: config
                 .shared_config
@@ -99,55 +99,67 @@ impl<'tcx> Cpp2Formatter<'tcx> {
 
     /// Resolve and format the name of a type for use in header names
     pub fn fmt_decl_header_path(&self, id: SymbolId) -> String {
-        let (name, namespace) = match id {
+        let (name, namespace, import_path) = match id {
             SymbolId::TypeId(ty) => {
                 let resolved = self.c.tcx().resolve_type(ty);
                 let type_name = resolved
                     .attrs()
                     .rename
                     .apply(resolved.name().as_str().into());
-                (type_name.to_string(), resolved.attrs().namespace.clone())
+                (type_name.to_string(), resolved.attrs().namespace.clone(), ty.get_import_id().and_then(|i| {
+                    self.c.get_relative_import_path(self.c.tcx().get_import_name(i))
+                }))
             }
             SymbolId::TraitId(tr) => {
                 let resolved = self.c.tcx().resolve_trait(tr);
                 let trait_name = resolved.attrs.rename.apply(resolved.name.as_str().into());
-                (trait_name.to_string(), resolved.attrs.namespace.clone())
+                (trait_name.to_string(), resolved.attrs.namespace.clone(), None)
             }
             _ => panic!("Unsupported SymbolId {id:?}"),
         };
+        
+        let import_path = import_path.map(|i| {
+            format!("{i}/")
+        }).unwrap_or_default();
 
         if let Some(ref ns) = namespace {
             let ns = ns.replace("::", "/");
-            format!("{ns}/{name}.d.hpp")
+            format!("{import_path}{ns}/{name}.d.hpp")
         } else {
-            format!("{name}.d.hpp")
+            format!("{import_path}{name}.d.hpp")
         }
     }
 
     /// Resolve and format the name of a type for use in header names
     pub fn fmt_impl_header_path(&self, id: SymbolId) -> String {
-        let (name, namespace) = match id {
+        let (name, namespace, import_path) = match id {
             SymbolId::TypeId(ty) => {
                 let resolved = self.c.tcx().resolve_type(ty);
                 let type_name = resolved
                     .attrs()
                     .rename
                     .apply(resolved.name().as_str().into());
-                (type_name.to_string(), resolved.attrs().namespace.clone())
+                (type_name.to_string(), resolved.attrs().namespace.clone(), ty.get_import_id().and_then(|i| {
+                    self.c.get_relative_import_path(self.c.tcx().get_import_name(i))
+                }))
             }
             SymbolId::TraitId(tr) => {
                 let resolved = self.c.tcx().resolve_trait(tr);
                 let trait_name = resolved.attrs.rename.apply(resolved.name.as_str().into());
-                (trait_name.to_string(), resolved.attrs.namespace.clone())
+                (trait_name.to_string(), resolved.attrs.namespace.clone(), None)
             }
             _ => panic!("Unsupported SymbolId {id:?}"),
         };
 
+        let import_path = import_path.map(|i| {
+            format!("{i}/")
+        }).unwrap_or_default();
+
         if let Some(ref ns) = namespace {
             let ns = ns.replace("::", "/");
-            format!("{ns}/{name}.hpp")
+            format!("{import_path}{ns}/{name}.hpp")
         } else {
-            format!("{name}.hpp")
+            format!("{import_path}{name}.hpp")
         }
     }
 

@@ -2,9 +2,14 @@
 lib-name = "This Will Be Ignored For Testing Purposes (Check src/lib.rs)"
 unsafe_references_in_callbacks = true
 
+[import_map]
+diplomat_feature_tests_import = "./import/types.diplomat_env"
+
 [c]
-import_map = { diplomat_feature_tests_import = "./import/types.diplomat_env" }
 import_relative_paths = { diplomat_feature_tests_import = "../../import/c/include" }
+
+[cpp]
+import_relative_paths = { diplomat_feature_tests_import = "../../import/cpp/include" }
 
 [kotlin]
 domain = "dev.diplomattest"

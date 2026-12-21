@@ -75,7 +75,8 @@ pub(crate) fn run<'cx>(
 ) -> (FileMap, ErrorStore<'cx, String>) {
     let files = FileMap::default();
 
-    let formatter = PyFormatter::new(tcx, &conf, docs);
+    // TODO: Importing
+    let formatter = PyFormatter::new(tcx, &conf, docs, Default::default());
     let errors = ErrorStore::default();
 
     let lib_name = conf

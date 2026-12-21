@@ -43,6 +43,9 @@ $(ALL_HEADERS):
 ./tests/multi_runtime.out: $(ALL_HEADERS) ../../example/cpp/include/diplomat_runtime.hpp ./tests/multi_runtime.cpp
 	$(CXX) -std=c++17 ./tests/multi_runtime.cpp -g -o ./tests/multi_runtime.out
 
+./tests/imports.out: $(ALL_HEADERS) ../../target/debug/libdiplomat_feature_tests.a $(ALL_HEADERS) ./tests/imports.cpp
+	$(CXX) -std=c++17 ./tests/imports.cpp ../../target/debug/libdiplomat_feature_tests.a -ldl -lpthread -lm -g -o ./tests/imports.out
+
 test: ./tests/structs.out ./tests/result.out ./tests/option.out ./tests/attrs.out ./tests/callback.out ./tests/strings.out ./tests/functions.out ./tests/slices.out ./tests/traits.out ./tests/multi_runtime.out
 	./tests/structs.out
 	./tests/result.out
@@ -54,3 +57,4 @@ test: ./tests/structs.out ./tests/result.out ./tests/option.out ./tests/attrs.ou
 	./tests/slices.out
 	./tests/traits.out
 	./tests/multi_runtime.out
+	./tests/imports.out

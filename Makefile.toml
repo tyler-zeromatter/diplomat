@@ -489,6 +489,14 @@ dependencies = ["gen-dotnet-feature", "gen-dotnet-example"]
 category = "Code generation"
 dependencies = ["gen-rust-feature", "gen-rust-example"]
 
+[tasks.gen-feature-dependency]
+category = "Code generation"
+script_runner = "@duckscript"
+script = '''
+exit_on_error true
+exec cargo run -p diplomat-tool -- gen_env --entry feature_tests/import/src/lib.rs feature_tests/import/types.diplomat_env
+'''
+
 [tasks.gen-c-dependency]
 category = "Code generation"
 script_runner = "@duckscript"
@@ -496,9 +504,8 @@ script = '''
 exit_on_error true
 !include_files ./support/functions.ds
 generate_generic feature_tests/import c include
-cd ../..
-exec cargo run -p diplomat-tool -- gen_env --entry feature_tests/import/src/lib.rs feature_tests/import/types.diplomat_env
 '''
+dependencies = ['gen-feature-dependency']
 
 [tasks.gen-c-feature]
 category = "Code generation"
@@ -519,6 +526,16 @@ exit_on_error true
 generate_generic example c include
 '''
 
+[tasks.gen-cpp-dependency]
+category = "Code generation"
+script_runner = "@duckscript"
+script = '''
+exit_on_error true
+!include_files ./support/functions.ds
+generate_generic feature_tests/import cpp include
+'''
+dependencies = ['gen-feature-dependency']
+
 [tasks.gen-cpp-feature]
 category = "Code generation"
 script_runner = "@duckscript"
@@ -527,6 +544,7 @@ exit_on_error true
 !include_files ./support/functions.ds
 generate_generic feature_tests cpp include 
 '''
+dependencies = ['gen-cpp-dependency']
 
 [tasks.gen-cpp-example]
 category = "Code generation"

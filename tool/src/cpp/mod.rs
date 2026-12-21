@@ -6,7 +6,7 @@ use askama::Template;
 pub(crate) use header::Header;
 use std::collections::HashMap;
 
-use crate::{ErrorStore, FileMap};
+use crate::{ErrorStore, FileMap, c::CConfig};
 use diplomat_core::hir::{self, BackendAttrSupport, DocsUrlGenerator};
 pub(crate) use gen::ItemGenContext;
 
@@ -19,6 +19,9 @@ pub struct CppConfig {
     /// Right now, this ensures that opaques will always generate as pointers instead of references.
     /// Required by [Nanobind, as structures are always accessed mutably](https://rust-diplomat.github.io/diplomat/backends/nanobind.html#structs)
     pub structs_always_mut_ref: bool,
+
+    #[serde(flatten)]
+    pub c_config : CConfig,
 }
 
 impl CppConfig {
@@ -29,7 +32,9 @@ impl CppConfig {
                     .as_bool()
                     .expect("Expected boolean value for structs_always_mut_ref")
             }
-            _ => panic!("Unrecognized C++ config key: {key}"),
+            _ => {
+                self.c_config.set(key, value);
+            },
         }
     }
 }
@@ -75,6 +80,7 @@ pub(crate) fn attr_support() -> BackendAttrSupport {
     a.opaque_slices = true;
     a.generic_writeables = true;
     a.utf16_writeables = true;
+    a.imports = true;
 
     a
 }
@@ -85,7 +91,7 @@ pub(crate) fn run<'tcx>(
     docs_url_gen: &'tcx DocsUrlGenerator,
 ) -> (FileMap, ErrorStore<'tcx, String>) {
     let files = FileMap::default();
-    let formatter = Cpp2Formatter::new(tcx, config, docs_url_gen);
+    let formatter = Cpp2Formatter::new(tcx, config, docs_url_gen, config.cpp_config.c_config.import_relative_paths.clone());
     let errors = ErrorStore::default();
 
     #[derive(askama::Template)]
