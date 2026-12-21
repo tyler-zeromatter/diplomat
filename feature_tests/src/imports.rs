@@ -11,7 +11,7 @@ pub mod ffi {
         count: u8,
     }
     
-    #[diplomat::attr(not(supports=import), disable)]
+    #[diplomat::attr(not(supports=imports), disable)]
     pub fn test_import(t : diplomat_feature_tests_import::ffi::TestStruct, x : i32) {
         assert_eq!(t.x, x)
     }
@@ -23,7 +23,7 @@ pub mod ffi {
         assert_eq!(t.z, z)
     }
     
-    #[diplomat::attr(not(asupports=import), disable)]
+    #[diplomat::attr(not(supports=imports), disable)]
     pub fn test_enum_import(t : TestEnum, i : i32) {
         assert_eq!(t as i32, i)
     }
